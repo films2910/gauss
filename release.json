@@ -1,0 +1,10 @@
+{
+  "version": "1.1",
+  "build": 1,
+  "minMacOS": "12.7",
+  "dmgUrl": "https://github.com/films2910/gauss/releases/download/v1.1/Gauss.dmg",
+  "sizeMB": "13.3",
+  "sha256": "578a8b749c5fb33d2ca69f5da1d9e9a04bf526fe44a90e757d16d2ddce5c5d97",
+  "notes": "Gauss 1.1 \u2014 official OpenCode provider catalog, floating live voice HUD, screen drawing, and signed auto-updates.",
+  "publishedAt": "2026-12-20T19:44:47Z"
+}
