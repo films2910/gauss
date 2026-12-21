@@ -3,1200 +3,226 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Gauss — Control your Mac hands-free</title>
-  <meta name="description" content="Ask your Mac in voice or chat. Gauss sees your screen, clicks, types, draws callouts, and saves tasks as one-click workflows.">
-  <meta name="theme-color" content="#090a0d">
-  <meta property="og:title" content="Gauss — Control your Mac hands-free">
-  <meta property="og:description" content="Ask your Mac in voice or chat. Gauss clicks, types, draws on screen, and turns tasks into one-click workflows.">
+  <title>Gauss</title>
+  <meta name="description" content="Hands-free AI for your Mac.">
+  <meta name="theme-color" content="#07080a">
+  <meta property="og:title" content="Gauss">
+  <meta property="og:description" content="Hands-free AI for your Mac.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://films2910.github.io/gauss/">
   <meta property="og:image" content="https://films2910.github.io/gauss/assets/og-card.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Gauss — Control your Mac hands-free">
-  <meta name="twitter:description" content="Ask your Mac in voice or chat. Clicks, types, draws on screen, and saves one-click workflows.">
+  <meta name="twitter:title" content="Gauss">
+  <meta name="twitter:description" content="Hands-free AI for your Mac.">
   <meta name="twitter:image" content="https://films2910.github.io/gauss/assets/og-card.png">
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --bg: #090a0d;
-      --surface: #111318;
-      --surface-2: #171a22;
-      --hairline: rgba(255, 255, 255, 0.09);
-      --hairline-strong: rgba(255, 255, 255, 0.16);
-      --ink: #f5f6f8;
-      --ink-2: #b4b9c4;
-      --ink-3: #838a98;
-      --accent: #3b8bff;
-      --accent-soft: rgba(59, 139, 255, 0.14);
-      --draw: #ff6b4a;
-      --ease: cubic-bezier(0.16, 1, 0.3, 1);
-      --sans: "Schibsted Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
-      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-    }
-
     *, *::before, *::after { box-sizing: border-box; }
 
-    html {
-      background: var(--bg);
-      color: var(--ink);
-      font-family: var(--sans);
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: #07080a;
+      color: #ffffff;
+      font-family: "Schibsted Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-font-smoothing: antialiased;
       text-rendering: optimizeLegibility;
-      scroll-behavior: smooth;
+      overflow: hidden;
     }
 
-    body {
-      margin: 0;
-      min-height: 100svh;
-      background: var(--bg);
-      color: var(--ink);
-      line-height: 1.5;
-      caret-color: var(--ink);
-    }
-
-    ::selection {
-      background: rgba(59, 139, 255, 0.32);
-      color: #ffffff;
-    }
-
-    :focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 3px;
-    }
-
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: var(--bg); }
-    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 99px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.24); }
-
+    ::selection { background: rgba(255, 255, 255, 0.22); color: #ffffff; }
+    :focus-visible { outline: 2px solid rgba(255, 255, 255, 0.72); outline-offset: 3px; }
     a { color: inherit; text-decoration: none; }
-    button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; }
+    button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
 
-    .wrap {
-      width: min(920px, calc(100% - 40px));
-      margin: 0 auto;
-    }
-
-    /* Top bar */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background: var(--bg);
-      border-bottom: 1px solid var(--hairline);
-    }
-
-    .topbar-inner {
-      height: 58px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 600;
-      font-size: 15px;
-      letter-spacing: -0.02em;
-    }
-
-    .brand img {
-      width: 26px;
-      height: 26px;
-      border-radius: 6px;
+    /* Live liquid-obsidian wave ported from Gauss native OnboardingWindowController */
+    #wave {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       display: block;
+      z-index: 0;
+      background: radial-gradient(120% 60% at 50% 66%, #242830 0%, #090b0f 48%, #07080a 100%);
     }
 
-    .top-actions {
+    .vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(7, 8, 10, 0.55) 0%, rgba(7, 8, 10, 0.16) 40%, rgba(7, 8, 10, 0.0) 68%, rgba(7, 8, 10, 0.28) 100%);
+    }
+
+    main {
+      position: relative;
+      z-index: 2;
+      height: 100svh;
+      padding: 24px;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 10px;
-    }
-
-    .ver-btn {
-      font-family: var(--mono);
-      font-size: 12px;
-      font-variant-numeric: tabular-nums;
-      color: var(--ink-2);
-      padding: 6px 11px;
-      border-radius: 999px;
-      border: 1px solid var(--hairline);
-      transition: border-color 180ms var(--ease), color 180ms var(--ease);
-    }
-
-    .ver-btn:hover {
-      border-color: var(--hairline-strong);
-      color: var(--ink);
-    }
-
-    .dl-mini {
-      font-size: 13px;
-      font-weight: 600;
-      background: var(--ink);
-      color: #090a0d;
-      padding: 7px 14px;
-      border-radius: 999px;
-      transition: transform 180ms var(--ease), opacity 180ms var(--ease);
-    }
-
-    .dl-mini:hover { opacity: 0.9; transform: translateY(-1px); }
-
-    /* Hero */
-    .hero {
-      padding: clamp(28px, 4.8vh, 50px) 0 28px;
+      justify-content: center;
       text-align: center;
     }
 
-    .app-mark {
-      width: 72px;
-      height: 72px;
-      margin: 0 auto 16px;
+    .stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform: translateY(-6vh);
+    }
+
+    .mark {
+      width: 86px;
+      height: 86px;
       display: block;
-      filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.65));
+      margin-bottom: 18px;
+      filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.7));
     }
 
     h1 {
-      margin: 0 auto;
-      max-width: 14ch;
-      font-size: clamp(2.4rem, 6vw, 4.1rem);
+      margin: 0;
+      font-size: clamp(3rem, 7vw, 4.4rem);
       font-weight: 600;
-      line-height: 1.04;
-      letter-spacing: -0.038em;
-      text-wrap: balance;
+      line-height: 1;
+      letter-spacing: -0.04em;
     }
 
-    .lead {
-      margin: 16px auto 0;
-      max-width: 44ch;
+    .sub {
+      margin: 14px 0 0;
       font-size: clamp(1rem, 1.8vw, 1.15rem);
-      color: var(--ink-2);
-      text-wrap: balance;
+      font-weight: 400;
+      color: rgba(255, 255, 255, 0.72);
+      letter-spacing: -0.01em;
     }
 
-    .cta-row {
+    .dl {
       margin-top: 28px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .dl-primary {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      height: 50px;
+      height: 48px;
       padding: 0 28px;
       border-radius: 999px;
-      background: var(--ink);
+      background: #ffffff;
       color: #090a0d;
-      font-size: 15.5px;
+      font-size: 15px;
       font-weight: 600;
       letter-spacing: -0.015em;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
-      transition: transform 200ms var(--ease), background 200ms var(--ease);
-    }
-
-    .dl-primary:hover { transform: translateY(-1px); background: #ffffff; }
-    .dl-primary:active { transform: translateY(0); }
-
-    .dl-meta {
-      font-size: 13px;
-      color: var(--ink-3);
-      font-variant-numeric: tabular-nums;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .dl-meta .sep { opacity: 0.45; }
-
-    .help-toggle {
-      font-size: 13px;
-      color: var(--ink-2);
-      text-decoration: underline;
-      text-underline-offset: 4px;
-      text-decoration-color: rgba(255, 255, 255, 0.28);
-      padding: 2px 4px;
-      transition: color 180ms var(--ease), text-decoration-color 180ms var(--ease);
-    }
-
-    .help-toggle:hover {
-      color: var(--ink);
-      text-decoration-color: var(--ink);
-    }
-
-    .help-drawer {
-      margin: 8px auto 0;
-      max-width: 520px;
-      text-align: left;
-      background: var(--surface);
-      border: 1px solid var(--hairline);
-      border-radius: 14px;
-      padding: 16px 18px;
-      font-size: 13.5px;
-      color: var(--ink-2);
-      display: none;
-    }
-
-    .help-drawer.open { display: block; }
-
-    .help-drawer ol {
-      margin: 0;
-      padding-left: 18px;
-      display: grid;
-      gap: 7px;
-    }
-
-    .help-drawer strong { color: var(--ink); font-weight: 500; }
-
-    .cmd-details {
-      margin-top: 12px;
-      border-top: 1px solid var(--hairline);
-      padding-top: 10px;
-    }
-
-    .cmd-details summary {
-      font-size: 12.5px;
-      color: var(--ink-3);
-      cursor: pointer;
-      list-style: none;
-    }
-
-    .cmd-details summary:hover { color: var(--ink-2); }
-
-    .cmd-row {
-      margin-top: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: var(--bg);
-      border: 1px solid var(--hairline);
-      border-radius: 10px;
-      padding: 8px 10px 8px 12px;
-      font-family: var(--mono);
-      font-size: 12px;
-      color: var(--ink-2);
-      overflow-x: auto;
-    }
-
-    .copy-pill {
-      flex: none;
-      font-family: var(--sans);
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--ink);
-      background: var(--surface-2);
-      border: 1px solid var(--hairline);
-      border-radius: 7px;
-      padding: 4px 10px;
-      transition: border-color 160ms var(--ease);
-    }
-
-    .copy-pill:hover { border-color: var(--hairline-strong); }
-
-    /* Interactive Proof Stage */
-    .stage-section {
-      padding: 12px 0 64px;
-    }
-
-    .mode-tabs {
-      display: flex;
-      width: fit-content;
-      padding: 4px;
-      gap: 4px;
-      background: var(--surface);
-      border: 1px solid var(--hairline);
-      border-radius: 999px;
-      margin: 0 auto 18px;
-    }
-
-    .mode-tab {
-      font-size: 13.5px;
-      font-weight: 500;
-      color: var(--ink-2);
-      padding: 7px 18px;
-      border-radius: 999px;
-      transition: background 120ms var(--ease), color 120ms var(--ease);
-    }
-
-    .mode-tab:hover { color: var(--ink); }
-
-    .mode-tab[aria-selected="true"] {
-      background: var(--ink);
-      color: #090a0d;
-    }
-
-    .mac-stage {
-      position: relative;
-      background: var(--surface);
-      border: 1px solid var(--hairline);
-      border-radius: 20px;
-      overflow: hidden;
-      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
-    }
-
-    .mac-menubar {
-      height: 36px;
-      padding: 0 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #0d0f14;
-      border-bottom: 1px solid var(--hairline);
-      font-size: 12px;
-      color: var(--ink-3);
-    }
-
-    .mac-dots {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-    }
-
-    .mac-dots span {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.16);
-    }
-
-    .stage-canvas {
-      position: relative;
-      min-height: 360px;
-      padding: 26px 24px 24px;
-      background: #0c0e13;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .scene {
-      width: 100%;
-      max-width: 680px;
-      display: none;
-    }
-
-    .scene.active { display: block; }
-
-    .scene.switching {
-      animation: sceneIn 220ms var(--ease);
-    }
-
-    @keyframes sceneIn {
-      from { transform: translateY(4px); }
-      to { transform: translateY(0); }
-    }
-
-    /* Scene 1: Floating Voice HUD (matches real VoiceOverlay.swift) */
-    .voice-hud-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .hud-pill {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-      padding: 7px 10px 7px 9px;
-      background: rgba(20, 23, 31, 0.96);
-      border: 1px solid var(--hairline-strong);
-      border-radius: 999px;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+      gap: 9px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), opacity 180ms ease;
     }
 
-    .voice-orb {
-      width: 24px;
-      height: 24px;
-      position: relative;
-      display: grid;
-      place-items: center;
+    .dl:hover { transform: translateY(-1px); opacity: 0.94; }
+    .dl:active { transform: translateY(0); }
+
+    .meta {
+      margin-top: 14px;
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.56);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.005em;
     }
 
-    .voice-orb::before {
-      content: "";
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #9ac7ff 0%, var(--accent) 55%, #164ec4 100%);
-      animation: orbBreath 2.2s var(--ease) infinite;
-    }
-
-    @keyframes orbBreath {
-      0%, 100% { transform: scale(0.92); opacity: 0.92; }
-      50% { transform: scale(1.12); opacity: 1; }
-    }
-
-    .hud-word {
-      font-size: 13.5px;
-      font-weight: 500;
-      color: var(--ink);
-      min-width: 72px;
-      text-align: left;
-    }
-
-    .hud-stop {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: var(--ink);
-      display: grid;
-      place-items: center;
-    }
-
-    .hud-stop span {
-      width: 7px;
-      height: 7px;
-      border-radius: 1.5px;
-      background: #090a0d;
-    }
-
-    .reply-card {
-      width: 100%;
-      max-width: 500px;
-      background: #0a0b0f;
-      border: 1px solid var(--hairline);
-      border-radius: 14px;
-      padding: 16px 18px;
-      text-align: left;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
-    }
-
-    .reply-user {
-      font-size: 13px;
-      color: var(--ink-3);
-      margin-bottom: 10px;
-    }
-
-    .reply-text {
-      font-size: 14.5px;
-      color: var(--ink);
+    .hint {
+      margin-top: 18px;
+      max-width: 410px;
+      padding: 11px 16px;
+      border-radius: 12px;
+      background: rgba(11, 13, 17, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      font-size: 12.5px;
       line-height: 1.5;
+      color: rgba(255, 255, 255, 0.78);
+      display: none;
     }
 
-    .reply-steps {
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid var(--hairline);
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
+    .hint.show { display: block; }
+    .hint strong { color: #ffffff; font-weight: 500; }
 
-    .step-chip {
-      font-size: 12px;
-      color: var(--ink-2);
-      background: var(--surface-2);
-      border: 1px solid var(--hairline);
-      border-radius: 999px;
-      padding: 4px 10px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .step-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--accent);
-    }
-
-    /* Scene 2: Screen Drawing */
-    .draw-mock {
-      position: relative;
-      background: var(--surface);
-      border: 1px solid var(--hairline);
-      border-radius: 14px;
-      padding: 20px;
-      text-align: left;
-    }
-
-    .draw-toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--hairline);
-      gap: 12px;
-    }
-
-    .draw-doc-title {
-      font-size: 13.5px;
-      font-weight: 500;
-      color: var(--ink-2);
-    }
-
-    .draw-btns {
-      display: flex;
-      gap: 8px;
-      position: relative;
-      flex-shrink: 0;
-    }
-
-    .mock-btn {
-      font-size: 12.5px;
-      color: var(--ink-2);
-      background: var(--surface-2);
-      border: 1px solid var(--hairline);
-      border-radius: 8px;
-      padding: 6px 12px;
-      white-space: nowrap;
-    }
-
-    .mock-btn.target {
-      color: var(--ink);
-      border-color: rgba(255, 255, 255, 0.22);
-      position: relative;
-    }
-
-    .draw-svg-ring {
-      position: absolute;
-      inset: -11px -14px;
-      width: calc(100% + 28px);
-      height: calc(100% + 22px);
-      pointer-events: none;
-      overflow: visible;
-    }
-
-    .draw-svg-ring ellipse {
-      fill: none;
-      stroke: var(--draw);
-      stroke-width: 2.5;
-      stroke-linecap: round;
-    }
-
-    .draw-callout {
-      margin-top: 22px;
+    footer {
+      position: fixed;
+      inset: auto 0 0 0;
+      z-index: 3;
+      padding: 18px 26px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      flex-wrap: wrap;
-    }
-
-    .draw-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 13px;
-      font-weight: 500;
-      color: #ffffff;
-      background: #1d1514;
-      border: 1px solid rgba(255, 107, 74, 0.45);
-      border-radius: 999px;
-      padding: 6px 13px;
-    }
-
-    .draw-tag-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--draw);
-    }
-
-    .draw-note {
-      font-size: 13px;
-      color: var(--ink-3);
-    }
-
-    /* Scene 3: Quick Launcher Workflow */
-    .launcher-mock {
-      max-width: 480px;
-      margin: 0 auto;
-      background: #13161d;
-      border: 1px solid var(--hairline-strong);
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55);
-      text-align: left;
-    }
-
-    .launcher-search {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 14px 16px;
-      border-bottom: 1px solid var(--hairline);
-      font-size: 14.5px;
-      color: var(--ink);
-    }
-
-    .kbd {
-      font-family: var(--mono);
-      font-size: 11px;
-      color: var(--ink-3);
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--hairline);
-      border-radius: 6px;
-      padding: 3px 7px;
-    }
-
-    .launcher-rows {
-      padding: 6px;
-      display: grid;
-      gap: 2px;
-    }
-
-    .launcher-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 13.5px;
-      color: var(--ink-2);
-    }
-
-    .launcher-row.selected {
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--ink);
-      font-weight: 500;
-    }
-
-    .launcher-meta {
-      font-family: var(--mono);
-      font-size: 11.5px;
-      color: var(--ink-3);
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .launcher-row.selected .launcher-meta {
-      color: var(--ink-2);
-    }
-
-    .stage-caption {
-      padding: 14px 20px;
-      border-top: 1px solid var(--hairline);
-      background: #0d0f14;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      font-size: 13.5px;
-      color: var(--ink-2);
-    }
-
-    .stage-caption button {
-      font-size: 12.5px;
-      color: var(--ink);
-      padding: 5px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--hairline);
-      transition: border-color 160ms var(--ease);
-    }
-
-    .stage-caption button:hover { border-color: var(--hairline-strong); }
-
-    /* Setup Strip (not cards — open editorial columns separated by hairlines) */
-    .setup-section {
-      padding: 44px 0 56px;
-      border-top: 1px solid var(--hairline);
-    }
-
-    .setup-heading {
-      margin: 0 0 28px;
-      font-size: clamp(1.35rem, 2.8vw, 1.75rem);
-      font-weight: 600;
-      letter-spacing: -0.028em;
-    }
-
-    .setup-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 28px;
-    }
-
-    .setup-list li {
-      border-top: 1px solid var(--hairline);
-      padding-top: 16px;
-    }
-
-    .setup-step-title {
-      font-size: 15.5px;
-      font-weight: 600;
-      letter-spacing: -0.015em;
-      margin: 0 0 5px;
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
-    }
-
-    .setup-num {
-      font-family: var(--mono);
       font-size: 12px;
-      color: var(--ink-3);
-      font-variant-numeric: tabular-nums;
+      color: rgba(255, 255, 255, 0.48);
     }
 
-    .setup-step-copy {
-      margin: 0;
-      font-size: 14px;
-      color: var(--ink-2);
-    }
-
-    .providers-line {
-      margin-top: 32px;
-      padding-top: 20px;
-      border-top: 1px solid var(--hairline);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      font-size: 13.5px;
-      color: var(--ink-3);
-    }
-
-    .providers-names {
-      color: var(--ink-2);
-      font-size: 13.5px;
-    }
-
-    /* Trial / Pricing single calm band */
-    .trial-band {
-      padding: 36px 0 48px;
-      border-top: 1px solid var(--hairline);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-    }
-
-    .trial-title {
-      margin: 0 0 4px;
-      font-size: 17px;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-    }
-
-    .trial-sub {
-      margin: 0;
-      font-size: 14px;
-      color: var(--ink-2);
-      max-width: 54ch;
-    }
-
-    /* Footer */
-    footer {
-      border-top: 1px solid var(--hairline);
-      padding: 24px 0 40px;
-      font-size: 13px;
-      color: var(--ink-3);
-    }
-
-    .footer-inner {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-    }
-
-    .footer-links {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 18px;
-    }
-
-    .footer-links a:hover, .footer-links button:hover {
-      color: var(--ink);
-    }
-
-    /* Anchored Changelog Popover (always visible beneath sticky topbar at any scroll) */
-    .notes-panel {
-      display: none;
-      position: fixed;
-      top: 66px;
-      right: max(16px, calc((100vw - 920px) / 2));
-      z-index: 40;
-      width: min(360px, calc(100vw - 32px));
-      text-align: left;
-      background: var(--surface);
-      border: 1px solid var(--hairline-strong);
-      border-radius: 14px;
-      padding: 16px 18px;
-      font-size: 13.5px;
-      color: var(--ink-2);
-      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.65);
-    }
-
-    .notes-panel.open { display: block; }
-
-    .notes-head {
+    .foot-links {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      margin-bottom: 8px;
-      color: var(--ink);
-      font-weight: 600;
+      gap: 16px;
     }
 
-    .notes-close {
-      color: var(--ink-3);
-      font-size: 12.5px;
-      padding: 2px 6px;
+    .foot-links a:hover, .foot-links button:hover {
+      color: rgba(255, 255, 255, 0.9);
     }
 
-    .notes-close:hover { color: var(--ink); }
-
-    #copy-sha[hidden] { display: none; }
-
-    @media (max-width: 700px) {
-      .wrap { width: min(920px, calc(100% - 28px)); }
-      .setup-list { grid-template-columns: 1fr; gap: 18px; }
-      .stage-canvas { min-height: 290px; padding: 20px 14px; }
-      .stage-caption { flex-direction: column; align-items: flex-start; }
-    }
-
-    @media (max-width: 520px) {
-      .launcher-row { flex-direction: column; align-items: flex-start; gap: 3px; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        transition-duration: 0.01ms !important;
-      }
+    @media (max-width: 600px) {
+      .stack { transform: translateY(-4vh); }
+      .mark { width: 76px; height: 76px; }
+      footer { padding: 14px 18px; flex-direction: column; gap: 6px; }
     }
   </style>
 </head>
 <body>
 <!--
-THESIS: Zero-reading Mac utility download page built for 5-second X traffic — proves voice control, screen drawing, and 1-click workflows inside one interactive stage instead of walls of feature cards.
-OWN-WORLD: Gauss obsidian graphite (#090a0d / #111318), bone-white ink (#f5f6f8), 1px hairlines, Folded Platinum G icon, single voice-orb cobalt (#3b8bff) and callout vermilion (#ff6b4a), Schibsted Grotesk + JetBrains Mono.
-STORY: Visitor lands, sees what Gauss does in one tap, downloads Gauss.dmg, knows how to pass Gatekeeper and connect any official AI key, and receives automatic signed in-app updates.
-FIRST VIEWPORT: Compact sticky bar, centered Folded Platinum G mark, 6-word display headline, 1-line subtitle, primary white Download for Mac pill with live version/size from release.json, and interactive Voice/Draw/Workflow Mac stage.
-FORM: Established Gauss obsidian utility world (Persuade mode, direct download + live proof).
+THESIS: Single-viewport, zero-scroll, zero-clutter Mac download screen mirroring Gauss's own native Welcome Window.
+OWN-WORLD: Pure Gauss obsidian (#07080a), native raymarched liquid-obsidian WebGL wave, Folded Platinum G mark, Schibsted Grotesk, crisp white download pill.
+STORY: Visitor lands from X, recognizes Gauss immediately, clicks Download for Mac, and sees a quiet 1-line open tip only after clicking.
+FIRST VIEWPORT: Entire experience — icon, Gauss wordmark, 5-word line, Download for Mac pill, live version/size meta, liquid-obsidian wave.
+FORM: Established Gauss Welcome Window world (Persuade mode, 1-screen drop).
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance.
 -->
-
-  <header class="topbar">
-    <div class="wrap topbar-inner">
-      <a href="#" class="brand">
-        <img src="assets/icon-256.webp" alt="Gauss app icon" width="26" height="26">
-        <span>Gauss</span>
-      </a>
-      <div class="top-actions">
-        <button class="ver-btn" id="ver-pill" type="button" aria-expanded="false" aria-controls="notes-panel">v1.1</button>
-        <a class="dl-mini" id="nav-dl" href="https://github.com/films2910/gauss/releases/latest/download/Gauss.dmg">Download</a>
-      </div>
-    </div>
-  </header>
-
-  <div class="notes-panel" id="notes-panel" role="region" aria-label="Release notes">
-    <div class="notes-head">
-      <span id="notes-title">Gauss v1.1</span>
-      <button class="notes-close" id="notes-close" type="button">Close</button>
-    </div>
-    <div id="notes-body">Signed in-app auto-updates are built in. Gauss checks automatically and updates in one click.</div>
-  </div>
+  <canvas id="wave" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
 
   <main>
-    <section class="hero wrap">
-      <img class="app-mark" src="assets/icon-256.webp" alt="Gauss" width="78" height="78">
-      <h1>Ask your Mac. Watch it work.</h1>
-      <p class="lead">Voice, chat, screen callouts, and one-click workflows — across every app on macOS.</p>
-
-      <div class="cta-row">
-        <a class="dl-primary" id="hero-dl" href="https://github.com/films2910/gauss/releases/latest/download/Gauss.dmg">
-          <svg width="16" height="19" viewBox="0 0 16 19" fill="currentColor" aria-hidden="true">
-            <path d="M13.2 10.1c0-2.1 1.7-3.1 1.8-3.2-1-1.4-2.5-1.6-3-1.7-1.3-.1-2.5.8-3.1.8-.6 0-1.6-.7-2.7-.7-1.4 0-2.7.8-3.4 2.1-1.5 2.5-.4 6.2 1 8.2.7 1 1.5 2.1 2.6 2 1 0 1.4-.7 2.7-.7 1.2 0 1.6.7 2.7.7 1.1 0 1.8-1 2.5-2 .8-1.1 1.1-2.2 1.1-2.3-.1 0-2.2-.9-2.2-3.2zM11.1 3.7c.6-.7 1-1.7.9-2.7-.9 0-1.9.6-2.5 1.3-.5.6-1 1.6-.9 2.6 1 .1 1.9-.5 2.5-1.2z"/>
-          </svg>
-          <span id="hero-dl-label">Download for Mac</span>
-        </a>
-
-        <div class="dl-meta">
-          <span id="meta-version">v1.1</span>
-          <span class="sep" aria-hidden="true">·</span>
-          <span id="meta-os">Apple Silicon (M1–M4) · macOS 12.7+</span>
-          <span class="sep" aria-hidden="true">·</span>
-          <span id="meta-size">13.3 MB</span>
-        </div>
-
-        <button class="help-toggle" id="help-toggle" type="button" aria-expanded="false" aria-controls="help-drawer">First time opening?</button>
-
-        <div class="help-drawer" id="help-drawer" role="region" aria-label="Install instructions">
-          <ol>
-            <li>Open <strong>Gauss.dmg</strong> and drag <strong>Gauss</strong> into <strong>Applications</strong>.</li>
-            <li>If macOS says it can’t verify the app, click <strong>Done</strong>, then open <strong>System Settings → Privacy &amp; Security → Open Anyway</strong>.</li>
-          </ol>
-          <details class="cmd-details">
-            <summary>Terminal shortcut (optional)</summary>
-            <div class="cmd-row">
-              <code>xattr -cr /Applications/Gauss.app</code>
-              <button class="copy-pill" type="button" data-copy="xattr -cr /Applications/Gauss.app">Copy</button>
-            </div>
-          </details>
-        </div>
+    <div class="stack">
+      <img class="mark" src="assets/icon-256.webp" alt="Gauss" width="86" height="86">
+      <h1>Gauss</h1>
+      <p class="sub">Hands-free AI for your Mac.</p>
+      <a class="dl" id="dl" href="https://github.com/films2910/gauss/releases/latest/download/Gauss.dmg">
+        <svg width="15" height="18" viewBox="0 0 16 19" fill="currentColor" aria-hidden="true">
+          <path d="M13.2 10.1c0-2.1 1.7-3.1 1.8-3.2-1-1.4-2.5-1.6-3-1.7-1.3-.1-2.5.8-3.1.8-.6 0-1.6-.7-2.7-.7-1.4 0-2.7.8-3.4 2.1-1.5 2.5-.4 6.2 1 8.2.7 1 1.5 2.1 2.6 2 1 0 1.4-.7 2.7-.7 1.2 0 1.6.7 2.7.7 1.1 0 1.8-1 2.5-2 .8-1.1 1.1-2.2 1.1-2.3-.1 0-2.2-.9-2.2-3.2zM11.1 3.7c.6-.7 1-1.7.9-2.7-.9 0-1.9.6-2.5 1.3-.5.6-1 1.6-.9 2.6 1 .1 1.9-.5 2.5-1.2z"/>
+        </svg>
+        <span>Download for Mac</span>
+      </a>
+      <div class="meta" id="meta">v1.1 · Apple Silicon · macOS 12.7+ · 13.3 MB</div>
+      <div class="hint" id="hint" role="status">
+        Drag <strong>Gauss</strong> to <strong>Applications</strong>. If macOS blocks it: <strong>System Settings → Privacy &amp; Security → Open Anyway</strong>.
       </div>
-    </section>
-
-    <section class="stage-section wrap" aria-label="What Gauss does">
-      <div class="mode-tabs" role="tablist" aria-label="Gauss modes">
-        <button class="mode-tab" role="tab" aria-selected="true" data-mode="voice" type="button">Voice</button>
-        <button class="mode-tab" role="tab" aria-selected="false" data-mode="draw" type="button">Draw</button>
-        <button class="mode-tab" role="tab" aria-selected="false" data-mode="workflow" type="button">Workflow</button>
-      </div>
-
-      <div class="mac-stage">
-        <div class="mac-menubar" aria-hidden="true">
-          <div class="mac-dots"><span></span><span></span><span></span></div>
-          <span id="stage-window-title">Live Voice</span>
-          <span>⌘⇧Space</span>
-        </div>
-
-        <div class="stage-canvas">
-          <!-- Scene 1: Voice -->
-          <div class="scene active" id="scene-voice">
-            <div class="voice-hud-wrap">
-              <div class="hud-pill">
-                <span class="voice-orb" aria-hidden="true"></span>
-                <span class="hud-word" id="hud-word">Clicking</span>
-                <span class="hud-stop" aria-hidden="true"><span></span></span>
-              </div>
-              <div class="reply-card">
-                <div class="reply-user">“Download these invoices, rename them by date, and put them in Q4.”</div>
-                <div class="reply-text">Done — saved 6 PDFs into <strong>Desktop → Q4 Invoices</strong> and opened the folder.</div>
-                <div class="reply-steps">
-                  <span class="step-chip"><span class="step-dot"></span>Read screen</span>
-                  <span class="step-chip"><span class="step-dot"></span>Click Export</span>
-                  <span class="step-chip"><span class="step-dot"></span>Rename 6 files</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Scene 2: Draw -->
-          <div class="scene" id="scene-draw">
-            <div class="draw-mock">
-              <div class="draw-toolbar">
-                <span class="draw-doc-title">System Settings — Displays</span>
-                <div class="draw-btns">
-                  <span class="mock-btn">Arrange…</span>
-                  <span class="mock-btn target">
-                    Night Shift…
-                    <svg class="draw-svg-ring" viewBox="0 0 130 54" aria-hidden="true">
-                      <ellipse cx="65" cy="27" rx="59" ry="21"/>
-                    </svg>
-                  </span>
-                </div>
-              </div>
-              <div class="draw-callout">
-                <span class="draw-tag"><span class="draw-tag-dot"></span>Click here to set your schedule</span>
-                <span class="draw-note">Click-through overlay · clears automatically</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Scene 3: Workflow -->
-          <div class="scene" id="scene-workflow">
-            <div class="launcher-mock">
-              <div class="launcher-search">
-                <span>Morning setup</span>
-                <span class="kbd">⌘⇧Space</span>
-              </div>
-              <div class="launcher-rows">
-                <div class="launcher-row selected">
-                  <span>Morning setup — Mail, Slack &amp; Calendar</span>
-                  <span class="launcher-meta">0.8s · No AI cost</span>
-                </div>
-                <div class="launcher-row">
-                  <span>Clean Downloads by file type</span>
-                  <span class="launcher-meta">Schedule · 9:00</span>
-                </div>
-                <div class="launcher-row">
-                  <span>Resize screenshots for sharing</span>
-                  <span class="launcher-meta">Hotkey · ⌥E</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="stage-caption">
-          <span id="stage-caption-text">Talk to Gauss anywhere. It sees your screen and acts across apps.</span>
-          <button id="next-mode" type="button">Next →</button>
-        </div>
-      </div>
-    </section>
-
-    <section class="setup-section wrap">
-      <h2 class="setup-heading">Ready in one minute</h2>
-      <ol class="setup-list">
-        <li>
-          <h3 class="setup-step-title"><span class="setup-num">1</span>Open</h3>
-          <p class="setup-step-copy">Drag Gauss to Applications. Auto-updates handle every release after.</p>
-        </li>
-        <li>
-          <h3 class="setup-step-title"><span class="setup-num">2</span>Allow</h3>
-          <p class="setup-step-copy">Flip Accessibility and Screen Recording once so Gauss can see and click.</p>
-        </li>
-        <li>
-          <h3 class="setup-step-title"><span class="setup-num">3</span>Connect</h3>
-          <p class="setup-step-copy">Paste your own API key, or pick a local model with Ollama or LM Studio.</p>
-        </li>
-      </ol>
-
-      <div class="providers-line">
-        <span>Works with your own official key</span>
-        <span class="providers-names">OpenAI · Anthropic · Gemini · OpenRouter · xAI · Groq · Mistral · DeepSeek · Ollama · +170 more</span>
-      </div>
-    </section>
-
-    <section class="trial-band wrap">
-      <div>
-        <h2 class="trial-title">Chat &amp; manual workflows stay free.</h2>
-        <p class="trial-sub">AI-generated workflows include a 14-day free trial. Your API keys never leave your Mac’s Keychain.</p>
-      </div>
-      <a class="dl-primary" id="bottom-dl" href="https://github.com/films2910/gauss/releases/latest/download/Gauss.dmg">Download for Mac</a>
-    </section>
+    </div>
   </main>
 
   <footer>
-    <div class="wrap footer-inner">
-      <span>© 2026 Gauss · Signed auto-updates built in</span>
-      <div class="footer-links">
-        <a id="footer-dmg" href="https://github.com/films2910/gauss/releases/latest/download/Gauss.dmg">Gauss.dmg</a>
-        <button id="copy-sha" type="button" hidden>Copy SHA-256</button>
-        <a href="https://github.com/films2910/gauss/releases" target="_blank" rel="noopener">All releases</a>
-      </div>
+    <span>Free · 14-day trial for AI workflows</span>
+    <div class="foot-links">
+      <button id="help-btn" type="button">How to open</button>
+      <a href="https://github.com/films2910/gauss/releases" target="_blank" rel="noopener">Releases</a>
     </div>
   </footer>
 
   <script>
     (() => {
+      const hint = document.getElementById('hint');
+      document.getElementById('dl').addEventListener('click', () => hint.classList.add('show'));
+      document.getElementById('help-btn').addEventListener('click', () => hint.classList.toggle('show'));
+
+      // Live version & DMG sync from release.json + GitHub latest release
       const REPO = 'films2910/gauss';
-      const MODES = {
-        voice: { title: 'Live Voice', caption: 'Talk to Gauss anywhere. It sees your screen and acts across apps.' },
-        draw: { title: 'Screen Draw', caption: 'Gauss circles buttons and draws diagrams right on top of your screen.' },
-        workflow: { title: 'Quick Launcher', caption: 'Save any run as a workflow. Re-run it anytime with zero AI cost.' }
-      };
-      const ORDER = ['voice', 'draw', 'workflow'];
-      let activeMode = 'voice';
-
-      function setMode(name) {
-        activeMode = name;
-        document.querySelectorAll('.mode-tab').forEach(btn => {
-          btn.setAttribute('aria-selected', String(btn.dataset.mode === name));
-        });
-        document.querySelectorAll('.scene').forEach(el => el.classList.remove('active', 'switching'));
-        const scene = document.getElementById('scene-' + name);
-        if (scene) scene.classList.add('active', 'switching');
-        document.getElementById('stage-window-title').textContent = MODES[name].title;
-        document.getElementById('stage-caption-text').textContent = MODES[name].caption;
-      }
-
-      document.querySelectorAll('.mode-tab').forEach(btn => {
-        btn.addEventListener('click', () => setMode(btn.dataset.mode));
-      });
-      document.getElementById('next-mode').addEventListener('click', () => {
-        const next = ORDER[(ORDER.indexOf(activeMode) + 1) % ORDER.length];
-        setMode(next);
-      });
-
-      // Subtle 1-word HUD state cycle while Voice tab is visible
-      const hudWords = ['Listening', 'Thinking', 'Clicking', 'Done'];
-      let hudIdx = 2;
-      setInterval(() => {
-        if (activeMode !== 'voice' || document.hidden) return;
-        hudIdx = (hudIdx + 1) % hudWords.length;
-        const el = document.getElementById('hud-word');
-        if (el) el.textContent = hudWords[hudIdx];
-      }, 2400);
-
-      // Gatekeeper helper & release notes toggles
-      const helpBtn = document.getElementById('help-toggle');
-      const helpDrawer = document.getElementById('help-drawer');
-      helpBtn.addEventListener('click', () => {
-        const open = helpDrawer.classList.toggle('open');
-        helpBtn.setAttribute('aria-expanded', String(open));
-      });
-
-      const verPill = document.getElementById('ver-pill');
-      const notesPanel = document.getElementById('notes-panel');
-      const toggleNotes = (force) => {
-        const open = typeof force === 'boolean' ? notesPanel.classList.toggle('open', force) : notesPanel.classList.toggle('open');
-        verPill.setAttribute('aria-expanded', String(open));
-      };
-      verPill.addEventListener('click', () => toggleNotes());
-      document.getElementById('notes-close').addEventListener('click', () => toggleNotes(false));
-
-      // Copy helpers
-      let currentSha = '';
-      document.querySelectorAll('[data-copy]').forEach(btn => {
-        btn.addEventListener('click', async () => {
-          try {
-            await navigator.clipboard.writeText(btn.dataset.copy);
-            const prev = btn.textContent;
-            btn.textContent = 'Copied';
-            setTimeout(() => { btn.textContent = prev; }, 1600);
-          } catch {}
-        });
-      });
-
-      const shaBtn = document.getElementById('copy-sha');
-      shaBtn.addEventListener('click', async () => {
-        if (!currentSha) return;
-        try {
-          await navigator.clipboard.writeText(currentSha);
-          shaBtn.textContent = 'SHA-256 copied';
-          setTimeout(() => { shaBtn.textContent = 'Copy SHA-256'; }, 1800);
-        } catch {}
-      });
-
-      // Close release notes on outside click or Escape
-      document.addEventListener('click', (e) => {
-        if (notesPanel.classList.contains('open') && !notesPanel.contains(e.target) && !verPill.contains(e.target)) {
-          toggleNotes(false);
-        }
-      });
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && notesPanel.classList.contains('open')) toggleNotes(false);
-      });
-
-      // Live release metadata: reads ./release.json first, then quietly checks GitHub latest release
-      function applyRelease(info) {
-        if (!info || !info.version) return;
-        const v = String(info.version).replace(/^v/i, '');
-        document.getElementById('ver-pill').textContent = 'v' + v;
-        document.getElementById('meta-version').textContent = 'v' + v;
-        document.getElementById('notes-title').textContent = 'Gauss v' + v;
-        if (info.sizeMB) document.getElementById('meta-size').textContent = info.sizeMB + ' MB';
-        if (info.minMacOS) document.getElementById('meta-os').textContent = `Apple Silicon (M1–M4) · macOS ${info.minMacOS}+`;
-        if (info.dmgUrl) {
-          ['hero-dl', 'nav-dl', 'bottom-dl', 'footer-dmg'].forEach(id => {
-            const el = document.getElementById(id);
-            if (el) el.href = info.dmgUrl;
-          });
-        }
-        currentSha = info.sha256 || '';
-        shaBtn.hidden = !currentSha;
-        if (info.notes) document.getElementById('notes-body').textContent = info.notes;
-      }
-
-      const cmpVer = (a, b) => {
+      const cmp = (a, b) => {
         const pa = String(a).replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
         const pb = String(b).replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
         for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
@@ -1204,16 +230,19 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
         }
         return 0;
       };
-
+      const apply = (r) => {
+        if (!r || !r.version) return;
+        const v = String(r.version).replace(/^v/i, '');
+        const parts = ['v' + v, 'Apple Silicon', 'macOS ' + (r.minMacOS || '12.7') + '+'];
+        if (r.sizeMB) parts.push(r.sizeMB + ' MB');
+        document.getElementById('meta').textContent = parts.join(' · ');
+        if (r.dmgUrl) document.getElementById('dl').href = r.dmgUrl;
+      };
       (async () => {
-        let localVer = '0.0';
+        let ver = '0.0';
         try {
-          const r = await fetch('release.json', { cache: 'no-cache' });
-          if (r.ok) {
-            const data = await r.json();
-            if (data.version) localVer = data.version;
-            applyRelease(data);
-          }
+          const res = await fetch('release.json', { cache: 'no-cache' });
+          if (res.ok) { const d = await res.json(); ver = d.version || ver; apply(d); }
         } catch {}
         try {
           const gh = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, {
@@ -1223,17 +252,157 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
           const rel = await gh.json();
           const tag = (rel.tag_name || '').replace(/^v/i, '');
           const dmg = (rel.assets || []).find(a => a.name === 'Gauss.dmg');
-          if (tag && cmpVer(tag, localVer) > 0 && dmg) {
-            applyRelease({
-              version: tag,
-              dmgUrl: dmg.browser_download_url,
-              sizeMB: (dmg.size / (1024 * 1024)).toFixed(1),
-              sha256: '',
-              notes: (rel.body || '').split('\n').filter(Boolean)[0] || ''
-            });
+          if (tag && cmp(tag, ver) > 0 && dmg) {
+            apply({ version: tag, dmgUrl: dmg.browser_download_url, sizeMB: (dmg.size / 1048576).toFixed(1) });
           }
         } catch {}
       })();
+
+      // Gauss native Obsidian Wave shader (1:1 port of OnboardingWindowController.swift)
+      const canvas = document.getElementById('wave');
+      const gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' });
+      if (!gl) return;
+
+      const vs = `attribute vec2 a; void main(){ gl_Position = vec4(a, 0.0, 1.0); }`;
+      const fs = `
+        precision highp float;
+        uniform vec2 u_res;
+        uniform vec2 u_mouse;
+        uniform float u_time;
+
+        float hash21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
+        float vnoise(vec2 p){
+          vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f);
+          return mix(
+            mix(hash21(i), hash21(i + vec2(1.0, 0.0)), u.x),
+            mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x),
+            u.y
+          );
+        }
+        float waveH(vec2 p, float t, float det){
+          float h = sin(p.x * 1.10 + t * 0.72) * cos(p.y * 0.80 - t * 0.48) * 0.21;
+          h += sin(p.x * 2.05 - p.y * 1.35 + t * 0.96) * 0.08 * det;
+          h += (vnoise(p * 1.25 + vec2(0.0, t * 0.36)) - 0.5) * 0.20 * det;
+          h += (vnoise(p * 2.45 - vec2(t * 0.16, -t * 0.48)) - 0.5) * 0.065 * det * det;
+          return h;
+        }
+        void main(){
+          vec2 fc = gl_FragCoord.xy;
+          vec2 p = (fc - 0.5 * u_res) / max(1.0, u_res.y);
+          vec2 m = u_mouse - 0.5;
+          float t = u_time * 0.55;
+          vec3 ro = vec3(m.x * 0.36, 1.22 - m.y * 0.14, 3.25);
+          vec3 rd = normalize(vec3(p.x, p.y - 0.21, -1.58));
+
+          float horizon = exp(-abs(p.y + 0.05) * 8.2);
+          vec3 bg = vec3(0.028, 0.031, 0.038) + vec3(0.30, 0.34, 0.40) * horizon * 0.54;
+          vec3 col = bg;
+
+          if (rd.y < 0.03) {
+            float dist = max(0.35, (0.45 - ro.y) / min(-0.001, rd.y));
+            float prev = dist;
+            bool hit = false;
+            vec3 pos = ro;
+            for (int i = 0; i < 72; i++) {
+              pos = ro + rd * dist;
+              float det = exp(-dist * 0.11);
+              float d = pos.y - waveH(pos.xz, t, det);
+              if (d < 0.0035) { hit = true; break; }
+              prev = dist;
+              dist += clamp(d * 0.42, 0.025, 0.30);
+              if (dist > 22.0) break;
+            }
+            if (hit) {
+              float lo = prev, hi = dist;
+              for (int b = 0; b < 6; b++) {
+                float mid = 0.5 * (lo + hi);
+                vec3 mp = ro + rd * mid;
+                if (mp.y - waveH(mp.xz, t, exp(-mid * 0.11)) > 0.0) lo = mid; else hi = mid;
+              }
+              dist = 0.5 * (lo + hi);
+              pos = ro + rd * dist;
+              float det = exp(-dist * 0.11);
+              vec2 e = vec2(0.020, 0.0);
+              vec3 n = normalize(vec3(
+                waveH(pos.xz - e.xy, t, det) - waveH(pos.xz + e.xy, t, det),
+                2.0 * e.x,
+                waveH(pos.xz - e.yx, t, det) - waveH(pos.xz + e.yx, t, det)
+              ));
+              vec3 v = -rd;
+              vec3 refl = reflect(-v, n);
+              float strip = exp(-abs(refl.y - 0.21) * 11.5) * exp(-abs(refl.x) * 1.15);
+              float rim = exp(-abs(refl.y - 0.50) * 16.0) * 0.28;
+              float fres = pow(1.0 - max(dot(n, v), 0.0), 3.3);
+              vec3 surf = vec3(0.024, 0.027, 0.033)
+                        + vec3(0.92, 0.95, 1.0) * (strip * 0.90 + rim)
+                        + vec3(0.32, 0.37, 0.45) * fres * 0.56;
+              col = mix(bg, surf, exp(-dist * 0.135));
+            }
+          }
+          col = clamp(col + (hash21(fc + fract(u_time)) - 0.5) / 255.0, 0.0, 1.0);
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `;
+
+      const compile = (type, src) => {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+          console.error('shader err:', gl.getShaderInfoLog(s));
+          return null;
+        }
+        return s;
+      };
+      const prog = gl.createProgram();
+      const sv = compile(gl.VERTEX_SHADER, vs), sf = compile(gl.FRAGMENT_SHADER, fs);
+      if (!sv || !sf) return;
+      gl.attachShader(prog, sv); gl.attachShader(prog, sf); gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+      gl.useProgram(prog);
+
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(prog, 'a');
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+      const uRes = gl.getUniformLocation(prog, 'u_res');
+      const uMouse = gl.getUniformLocation(prog, 'u_mouse');
+      const uTime = gl.getUniformLocation(prog, 'u_time');
+
+      let mx = 0.5, my = 0.5, tx = 0.5, ty = 0.5;
+      window.addEventListener('pointermove', (e) => {
+        tx = e.clientX / Math.max(1, window.innerWidth);
+        ty = 1.0 - e.clientY / Math.max(1, window.innerHeight);
+      }, { passive: true });
+
+      const resize = () => {
+        const scale = Math.min(window.devicePixelRatio || 1, 1.15);
+        canvas.width = Math.max(1, Math.round(window.innerWidth * scale));
+        canvas.height = Math.max(1, Math.round(window.innerHeight * scale));
+        gl.viewport(0, 0, canvas.width, canvas.height);
+      };
+      resize();
+      window.addEventListener('resize', resize, { passive: true });
+
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const start = performance.now();
+      const renderFrame = (tSec) => {
+        mx += (tx - mx) * 0.06;
+        my += (ty - my) * 0.06;
+        gl.uniform2f(uRes, canvas.width, canvas.height);
+        gl.uniform2f(uMouse, mx, my);
+        gl.uniform1f(uTime, tSec);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      };
+      renderFrame(2.4);
+      const draw = (now) => {
+        if (!document.hidden) renderFrame(2.4 + (now - start) * 0.001);
+        if (!reduced) requestAnimationFrame(draw);
+      };
+      if (!reduced) requestAnimationFrame(draw);
     })();
   </script>
 </body>
